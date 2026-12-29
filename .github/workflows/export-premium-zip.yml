@@ -1,0 +1,33 @@
+name: Export Linkapio premium effects ZIP
+on:
+  push:
+    branches:
+      - build/linkapio-premium-effects-zip
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate motion JavaScript
+        run: node --check linkapio-motion.js
+      - name: Validate integration references
+        run: |
+          grep -q 'linkapio-motion.css' index.html
+          grep -q 'linkapio-motion.js' index.html
+      - name: Package complete site
+        run: |
+          zip -r Linkapio_5_Efeitos_Premium.zip . \
+            -x '.git/*' \
+               '.github/workflows/export-premium-zip.yml'
+      - name: Upload complete project
+        uses: actions/upload-artifact@v4
+        with:
+          name: Linkapio_5_Efeitos_Premium
+          path: Linkapio_5_Efeitos_Premium.zip
+          if-no-files-found: error
+          retention-days: 7
