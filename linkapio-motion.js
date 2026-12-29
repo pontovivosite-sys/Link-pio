@@ -63,7 +63,7 @@
 
   if (!reducedMotion.matches && finePointer.matches) {
     document.addEventListener("wheel", (event) => {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+      if (reducedMotion.matches || !finePointer.matches || event.defaultPrevented || event.ctrlKey || event.metaKey) return;
       if (Math.abs(event.deltaY) < Math.abs(event.deltaX) || event.deltaY === 0) return;
       if (event.target instanceof Element &&
           event.target.closest("input, textarea, select, [contenteditable='true']")) return;
@@ -419,8 +419,6 @@
     if (mutations.some((mutation) => mutation.addedNodes.length)) queueEnhance();
   });
   mutationObserver.observe(root, { childList: true, subtree: true });
-  window.setTimeout(() => mutationObserver.disconnect(), 20000);
-
   let lastMaskWidth = window.innerWidth;
   window.addEventListener("resize", () => {
     updateProgress();
@@ -435,6 +433,10 @@
   }, { passive: true });
 
   window.addEventListener("scroll", () => {
+    if (!scrollState.raf) {
+      scrollState.current = window.scrollY;
+      scrollState.target = window.scrollY;
+    }
     if (!scrollState.progressRaf) {
       scrollState.progressRaf = requestAnimationFrame(() => {
         scrollState.progressRaf = 0;
