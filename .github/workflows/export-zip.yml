@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate motion JavaScript
+        run: node --check linkapio-motion.js
       - name: Package complete site
         run: |
           zip -r Linkapio_Com_Animacoes.zip . \
