@@ -1,76 +1,138 @@
-/* Linkápio — motion layer | no dependencies */
+/* Linkápio — Premium Five Effects | progressive enhancement, no added libraries */
 :root {
-  --linkapio-motion-ease: cubic-bezier(.2,.72,.2,1);
-  --linkapio-motion-duration: 680ms;
-  scroll-behavior: smooth;
+  --linkapio-ease: cubic-bezier(.22,.72,.18,1);
+  --linkapio-motion-time: 720ms;
+  scroll-behavior: auto;
 }
 
-/* The app remains fully visible if the motion script is blocked. */
+/* 1) Smooth inertial desktop wheel scrolling is handled in JS.
+   Touch, keyboard and native scrollbars remain browser-native. */
+
+/* General scroll reveal: JS adds the attributes only after it is ready. */
 [data-linkapio-reveal] {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
   transition:
-    opacity var(--linkapio-motion-duration) var(--linkapio-motion-ease),
-    transform var(--linkapio-motion-duration) var(--linkapio-motion-ease);
-  transition-delay: var(--linkapio-motion-delay, 0ms);
-  will-change: opacity, transform;
+    opacity var(--linkapio-motion-time) var(--linkapio-ease),
+    transform var(--linkapio-motion-time) var(--linkapio-ease);
+  transition-delay: var(--linkapio-delay, 0ms);
 }
-[data-linkapio-reveal="from-left"] { transform: translate3d(-24px, 0, 0); }
-[data-linkapio-reveal="from-right"] { transform: translate3d(24px, 0, 0); }
-[data-linkapio-reveal="zoom"] { transform: translate3d(0, 10px, 0) scale(.97); }
-[data-linkapio-visible="true"] {
+[data-linkapio-reveal="left"] { transform: translate3d(-22px, 0, 0); }
+[data-linkapio-reveal="right"] { transform: translate3d(22px, 0, 0); }
+[data-linkapio-reveal="visible"] {
   opacity: 1;
-  transform: translate3d(0,0,0) scale(1);
-  will-change: auto;
+  transform: translate3d(0, 0, 0);
 }
 
-[data-linkapio-hero] {
+/* 2) Headline reveal by responsive, measured text lines. */
+.linkapio-mask-heading { overflow: visible; }
+.linkapio-mask-line {
+  display: block;
+  overflow: hidden;
+  padding-block: .035em;
+}
+.linkapio-mask-line-inner {
+  display: block;
+  transform: translate3d(0, 112%, 0);
+  opacity: 0;
+  transition:
+    transform 880ms var(--linkapio-ease),
+    opacity 620ms var(--linkapio-ease);
+  transition-delay: var(--linkapio-line-delay, 0ms);
+}
+[data-linkapio-mask-visible="true"] .linkapio-mask-line-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* 3) Living hero photo: slow Ken Burns + restrained light movement. */
+.linkapio-hero-frame {
   position: relative;
+  overflow: hidden;
   isolation: isolate;
 }
-[data-linkapio-hero]::before {
+.linkapio-hero-image {
+  transform-origin: 50% 48%;
+  transform: translate3d(0, var(--linkapio-parallax-y, 0px), 0) scale(1.04);
+}
+.linkapio-hero-frame[data-linkapio-playing="true"] .linkapio-hero-image {
+  animation: linkapio-ken-burns 19s var(--linkapio-ease) infinite alternate;
+}
+.linkapio-hero-frame::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  width: clamp(150px, 28vw, 340px);
-  aspect-ratio: 1;
-  right: -4%;
-  top: -34%;
-  border-radius: 50%;
+  z-index: 1;
+  inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle, oklch(70% .19 45 / .17), transparent 70%);
-  filter: blur(16px);
-  animation: linkapio-orbit 13s ease-in-out infinite alternate;
+  opacity: .18;
+  background: linear-gradient(135deg, rgba(255,255,255,.13), transparent 48%, rgba(0,0,0,.18));
 }
-[data-linkapio-hero]::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: clamp(100px, 18vw, 220px);
-  aspect-ratio: 1;
-  left: -5%;
-  bottom: -22%;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(circle, oklch(84% .16 85 / .10), transparent 70%);
-  filter: blur(18px);
-  animation: linkapio-orbit 16s ease-in-out -5s infinite alternate-reverse;
+.linkapio-hero-frame[data-linkapio-playing="true"]::after {
+  animation: linkapio-hero-light 11s ease-in-out infinite alternate;
 }
-@keyframes linkapio-orbit {
-  from { transform: translate3d(-8px, 6px, 0) scale(.94); }
-  to { transform: translate3d(12px, -12px, 0) scale(1.08); }
+[data-linkapio-hero-title] {
+  transform: translate3d(0, var(--linkapio-title-parallax, 0px), 0);
+}
+@keyframes linkapio-ken-burns {
+  from { transform: translate3d(0, var(--linkapio-parallax-y, 0px), 0) scale(1.035); }
+  to { transform: translate3d(0, var(--linkapio-parallax-y, 0px), 0) scale(1.12); }
+}
+@keyframes linkapio-hero-light {
+  from { opacity: .12; }
+  to { opacity: .32; }
 }
 
-/* Rich but restrained hover feedback for demo and product cards. */
-[data-linkapio-card] {
-  transform: translateZ(0);
+/* 4) Pinned demo showcase on desktop. Existing demo cards become three
+   scroll-synchronized stages; on mobile the section returns to normal flow. */
+.linkapio-story-spacer {
+  position: relative;
+  height: 285vh;
+  margin-block: 0;
+}
+.linkapio-story-pin {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  align-content: center;
+  justify-content: center;
+}
+.linkapio-story-pin [data-linkapio-story-card] {
+  opacity: .42;
+  transform: translate3d(0, 16px, 0) scale(.975);
   transition:
-    transform 360ms var(--linkapio-motion-ease),
-    box-shadow 360ms var(--linkapio-motion-ease),
-    border-color 260ms ease;
+    opacity 600ms var(--linkapio-ease),
+    transform 600ms var(--linkapio-ease);
+}
+.linkapio-story-pin [data-linkapio-story-card="active"] {
+  opacity: 1;
+  transform: translate3d(0, -5px, 0) scale(1.015);
+}
+.linkapio-story-pin [data-linkapio-story-card="past"] {
+  opacity: .72;
+  transform: translate3d(0, 0, 0) scale(.99);
+}
+
+/* 5) Shared-image transitions for in-app demo navigation. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(*) {
+  animation-duration: 620ms;
+  animation-timing-function: var(--linkapio-ease);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 620ms;
+}
+
+/* Existing card/CTA microinteractions are limited to transform and opacity. */
+[data-linkapio-card] {
+  position: relative;
+  transform: translateZ(0);
+  transition: transform 360ms var(--linkapio-ease);
 }
 [data-linkapio-card] img {
-  transition: transform 800ms var(--linkapio-motion-ease), filter 500ms ease;
+  transition: transform 780ms var(--linkapio-ease);
 }
 [data-linkapio-card]::after {
   content: "";
@@ -82,46 +144,19 @@
   background: radial-gradient(220px circle at var(--linkapio-x,50%) var(--linkapio-y,50%), rgba(255,255,255,.12), transparent 72%);
   transition: opacity 260ms ease;
 }
-[data-linkapio-card] { position: relative; }
-
-/* Calls to action get a subtle lift and a soft light sweep. */
 [data-linkapio-action] {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition: transform 260ms var(--linkapio-motion-ease), filter 260ms ease, box-shadow 260ms ease;
+  transition: transform 260ms var(--linkapio-ease);
 }
-[data-linkapio-action]::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(110deg, transparent 22%, rgba(255,255,255,.24) 48%, transparent 74%);
-  transform: translateX(-130%);
-}
-@keyframes linkapio-shine {
-  to { transform: translateX(130%); }
-}
-
-/* Floating cart / fixed bars are intentionally not animated. */
 @media (hover:hover) and (pointer:fine) {
-  [data-linkapio-card]:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 18px 42px rgba(0,0,0,.24);
-    border-color: oklch(70% .19 45 / .55);
-  }
-  [data-linkapio-card]:hover img { transform: scale(1.045); filter: saturate(1.06); }
+  [data-linkapio-card]:hover { transform: translate3d(0,-5px,0); }
+  [data-linkapio-card]:hover img { transform: scale(1.045); }
   [data-linkapio-card]:hover::after { opacity: 1; }
-  [data-linkapio-action]:hover {
-    transform: translateY(-2px);
-    filter: saturate(1.08);
-    box-shadow: 0 10px 24px oklch(70% .19 45 / .18);
-  }
-  [data-linkapio-action]:hover::after { animation: linkapio-shine 800ms var(--linkapio-motion-ease) both; }
-  [data-linkapio-action]:active { transform: translateY(0) scale(.985); }
+  [data-linkapio-action]:hover { transform: translate3d(0,-2px,0); }
+  [data-linkapio-action]:active { transform: translate3d(0,0,0) scale(.985); }
 }
 
+/* Reading progress already existed in the Linkápio motion layer. */
 #linkapio-scroll-progress {
   position: fixed;
   z-index: 2147483000;
@@ -133,22 +168,38 @@
   transform: scaleX(0);
   transform-origin: left center;
   background: linear-gradient(90deg, oklch(70% .19 45), oklch(84% .16 85), oklch(70% .19 45));
-  box-shadow: 0 0 12px oklch(70% .19 45 / .35);
 }
 
-@media (max-width: 640px) {
-  [data-linkapio-reveal] { transform: translate3d(0, 15px, 0); }
-  [data-linkapio-reveal="from-left"], [data-linkapio-reveal="from-right"] { transform: translate3d(0, 15px, 0); }
-  [data-linkapio-hero]::before, [data-linkapio-hero]::after { opacity: .65; filter: blur(24px); }
-  [data-linkapio-card]:hover { transform: none; box-shadow: none; }
-}
+/* Reduced motion: all content is visible and every effect is disabled. */
 @media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; }
   *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
-  [data-linkapio-reveal] { opacity: 1 !important; transform: none !important; }
+  [data-linkapio-reveal],
+  .linkapio-mask-line-inner,
+  .linkapio-story-pin [data-linkapio-story-card] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .linkapio-hero-image { transform: none !important; }
+}
+
+/* Small screens: native touch scrolling and readable stacked cards. */
+@media (max-width: 760px) {
+  .linkapio-story-spacer { height: auto; }
+  .linkapio-story-pin {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    align-content: initial;
+  }
+  .linkapio-story-pin [data-linkapio-story-card] {
+    opacity: 1;
+    transform: none;
+  }
+  .linkapio-hero-frame[data-linkapio-playing="true"] .linkapio-hero-image {
+    animation-duration: 24s;
+  }
 }
