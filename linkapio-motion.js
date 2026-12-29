@@ -6,15 +6,17 @@
   const progress = document.createElement("div");
   progress.id = "linkapio-scroll-progress";
   progress.setAttribute("aria-hidden", "true");
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!document.getElementById(progress.id)) document.body.appendChild(progress);
-  }, { once: true });
-  if (document.body && !document.getElementById(progress.id)) document.body.appendChild(progress);
+  const addProgress = () => {
+    if (document.body && !document.getElementById(progress.id)) document.body.appendChild(progress);
+  };
+  addProgress();
+  document.addEventListener("DOMContentLoaded", addProgress, { once: true });
 
   let scrollFrame = 0;
   const updateProgress = () => {
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    progress.style.transform = \`scaleX(\${Math.min(1, Math.max(0, window.scrollY / max))})\`;
+    const value = Math.min(1, Math.max(0, window.scrollY / max));
+    progress.style.transform = "scaleX(" + value + ")";
     scrollFrame = 0;
   };
   window.addEventListener("scroll", () => {
@@ -39,7 +41,7 @@
     if (el.closest("[data-linkapio-reveal]")) return;
     seen.add(el);
     el.setAttribute("data-linkapio-reveal", direction);
-    el.style.setProperty("--linkapio-motion-delay", \`\${Math.min(delay, 320)}ms\`);
+    el.style.setProperty("--linkapio-motion-delay", Math.min(delay, 320) + "ms");
     observer.observe(el);
   };
 
@@ -48,8 +50,8 @@
     el.setAttribute("data-linkapio-card", "");
     el.addEventListener("pointermove", (event) => {
       const rect = el.getBoundingClientRect();
-      el.style.setProperty("--linkapio-x", \`\${event.clientX - rect.left}px\`);
-      el.style.setProperty("--linkapio-y", \`\${event.clientY - rect.top}px\`);
+      el.style.setProperty("--linkapio-x", (event.clientX - rect.left) + "px");
+      el.style.setProperty("--linkapio-y", (event.clientY - rect.top) + "px");
     }, { passive: true });
   };
 
@@ -73,22 +75,21 @@
       reveal(section, index === 1 ? "from-right" : "up", index * 75);
     });
 
-    // Demo cards on the hub and product cards in each restaurant menu.
     const cards = main.querySelectorAll("article, [class*='group flex flex-col overflow-hidden']");
     cards.forEach((el, index) => {
       card(el);
       reveal(el, "zoom", (index % 4) * 65);
     });
 
-    // Product images and visual feature blocks.
     main.querySelectorAll("img").forEach((el, index) => {
       if (!el.closest("[data-linkapio-reveal]")) reveal(el, "zoom", (index % 3) * 45);
     });
 
-    // Only identify commercial actions by their labels/URL. Cart and dialog controls are left alone.
     main.querySelectorAll("a, button, [role='button']").forEach((el) => {
-      const value = \`\${el.textContent || ""} \${el.getAttribute("aria-label") || ""} \${el.getAttribute("href") || ""}\`.toLowerCase();
-      if (/whatsapp|wa\\.me|abrir demonstração|quero meu cardápio|quero meu cardapio|pedir pelo whatsapp/.test(value)) action(el);
+      const value = (el.textContent || "") + " " +
+        (el.getAttribute("aria-label") || "") + " " +
+        (el.getAttribute("href") || "");
+      if (/whatsapp|wa\.me|abrir demonstração|quero meu cardápio|quero meu cardapio|pedir pelo whatsapp/i.test(value)) action(el);
     });
   };
 
