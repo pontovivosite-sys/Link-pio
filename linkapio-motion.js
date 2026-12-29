@@ -114,6 +114,7 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.setAttribute("data-linkapio-mask-visible", "true");
+          entry.target.dataset.linkapioMaskWasVisible = "true";
           observer.unobserve(entry.target);
         });
       }, { threshold: .28 })
@@ -191,7 +192,6 @@
     } else {
       maskObserver.observe(element);
     }
-    element.dataset.linkapioMaskWasVisible = "true";
   }
 
   /* 3) Assign the existing restaurant hero image as a living photo.
@@ -217,6 +217,11 @@
   let storyCards = [];
   function setupStory(main) {
     if (!(main instanceof HTMLElement)) return;
+    if (storyWrapper && !storyWrapper.isConnected) {
+      storyWrapper = null;
+      storySection = null;
+      storyCards = [];
+    }
     if (!storyWrapper) {
       const candidate = Array.from(main.querySelectorAll(":scope > section")).find((section) => {
         const hasDemoButtons = Array.from(section.querySelectorAll("button")).some((button) =>
