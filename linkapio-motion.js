@@ -324,10 +324,12 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     try {
-      const transition = document.startViewTransition(() => {
+      const transition = document.startViewTransition(async () => {
         replayingClick = true;
         clicked.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
         replayingClick = false;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        applyPendingTransitionImage();
       });
       transition.finished.finally(() => {
         root.querySelectorAll("img").forEach((image) => {
