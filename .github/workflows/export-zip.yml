@@ -1,0 +1,27 @@
+name: Export complete site ZIP
+on:
+  push:
+    branches:
+      - build/linkapio-complete-zip
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Package complete site
+        run: |
+          zip -r Linkapio_Com_Animacoes.zip . \
+            -x '.git/*' \
+               '.github/workflows/export-zip.yml'
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Linkapio_Com_Animacoes
+          path: Linkapio_Com_Animacoes.zip
+          if-no-files-found: error
+          retention-days: 7
